@@ -1,0 +1,105 @@
+.contact {
+  padding: 24px 0 96px;
+
+  @include up-lg {
+    padding: 20px 0 140px;
+  }
+
+  &__panel {
+    padding: 36px 22px;
+    border-radius: 28px;
+    background:
+      linear-gradient(160deg, rgba($sunset, 0.14), transparent 34%),
+      $espresso;
+    box-shadow: inset 0 0 0 1px rgba($champagne, 0.2);
+
+    @include up-md {
+      padding: 64px 56px;
+      border-radius: 36px;
+    }
+  }
+
+  &__title {
+    margin: 0 0 18px;
+    max-width: 16ch;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 4vw, 3.3rem);
+    line-height: 1.05;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  &__text {
+    margin: 0 0 22px;
+    max-width: 38rem;
+    color: $champagne;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  &__mail {
+    display: inline-block;
+    margin-bottom: 32px;
+    color: $amber;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba($amber, 0.45);
+    transition: color $transition;
+
+    &:hover {
+      color: $ivory;
+    }
+  }
+
+  &__form {
+    display: grid;
+    gap: 18px;
+    max-width: 640px;
+  }
+
+  &__field {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__label {
+    color: $grey-sky;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  &__input,
+  &__textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba($champagne, 0.28);
+    border-radius: 16px;
+    background: rgba($black, 0.45);
+    color: $ivory;
+    font-size: 1rem;
+    transition: border-color $transition, box-shadow $transition;
+
+    &::placeholder {
+      color: rgba($champagne, 0.7);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $sunset;
+      box-shadow: 0 0 0 3px rgba($sunset, 0.25);
+    }
+  }
+
+  &__textarea {
+    min-height: 140px;
+    resize: vertical;
+  }
+
+  &__submit {
+    justify-self: start;
+    margin-top: 8px;
+  }
+}

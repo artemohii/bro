@@ -1,0 +1,92 @@
+.intro {
+  padding: 88px 0 72px;
+  background:
+    radial-gradient(ellipse at top right, rgba($burnt-orange, 0.16), transparent 46%),
+    $black;
+
+  @include up-lg {
+    padding: 140px 0 110px;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 36px;
+    align-items: center;
+
+    @include up-md {
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    @include up-lg {
+      gap: 80px;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: $ivory;
+  }
+
+  &__media {
+    margin: 0;
+    border-radius: 28px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    box-shadow: 0 24px 60px rgba($black, 0.45);
+    background: $espresso;
+
+    @include up-md {
+      aspect-ratio: 5 / 6;
+      border-radius: 36px;
+    }
+  }
+
+  &__photo {
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+    transform: scale(1.12) translate3d(0, var(--shift, 0px), 0);
+    transition: transform 0.8s ease;
+    will-change: transform;
+  }
+
+  &__media:hover &__photo {
+    transform: scale(1.2) translate3d(0, var(--shift, 0px), 0);
+  }
+
+  &__line {
+    margin: 48px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid rgba($slate-blue, 0.45);
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: clamp(1.35rem, 3vw, 2.4rem);
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $ivory;
+
+    @include up-lg {
+      margin-top: 72px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__photo {
+    height: 100%;
+    transform: none;
+    transition: none;
+  }
+
+  .intro__media:hover .intro__photo {
+    transform: none;
+  }
+}

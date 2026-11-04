@@ -1,0 +1,62 @@
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(#{$header-height} + 48px) 0 72px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba($black, 0.42) 0%,
+      rgba($black, 0.18) 28%,
+      rgba($black, 0.55) 62%,
+      rgba($black, 0.92) 100%
+    ),
+    url("../img/hero-berlin.jpg") center 22% / cover no-repeat;
+  overflow: hidden;
+
+  @include up-lg {
+    padding-bottom: 96px;
+    background-position: center 18%, center 30%;
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+  }
+
+  &__label {
+    margin: 0 0 18px;
+    color: $grey-sky;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-display;
+    font-weight: 800;
+    font-size: clamp(3.1rem, 13vw, 8.4rem);
+    line-height: 0.88;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $ivory;
+  }
+
+  &__subtitle {
+    margin: 22px 0 32px;
+    max-width: 16ch;
+    color: $champagne;
+    font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+
+    @include up-md {
+      max-width: none;
+    }
+  }
+}

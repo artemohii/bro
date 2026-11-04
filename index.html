@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BRO-MOTION</title>
+    <meta name="description" content="Deine Vision. Unsere Mission." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="scss/style.css" />
+  </head>
+  <body>
+    <header class="header" id="top">
+      <div class="container header__bar">
+        <a class="header__logo" href="#start">BRO-MOTION</a>
+        <button
+          class="header__burger"
+          type="button"
+          aria-label="Menü"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="header__nav" id="nav">
+          <ul class="header__list">
+            <li><a class="header__link" href="#start">Start</a></li>
+            <li><a class="header__link" href="#kontakt">Kontakt</a></li>
+          </ul>
+          <a class="btn" href="#kontakt">Anfragen</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="start">
+        <div class="container hero__inner">
+          <p class="hero__label reveal">Event- und Promotionservice</p>
+          <h1 class="hero__title reveal">BRO-MOTION</h1>
+          <p class="hero__subtitle reveal">Deine Vision. Unsere Mission.</p>
+          <a class="btn reveal" href="#kontakt">Jetzt anfragen</a>
+        </div>
+      </section>
+
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="container">
+          <div class="intro__grid">
+            <h2 class="intro__title reveal" id="intro-title">
+              Manchmal braucht man einfach einen Bro.
+            </h2>
+            <figure class="intro__media reveal">
+              <img
+                class="intro__photo"
+                src="img/champagne.jpg"
+                alt="Champagnergläser"
+              />
+            </figure>
+          </div>
+          <p class="intro__line reveal">
+            Und bringen die richtigen Menschen in MOTION
+          </p>
+        </div>
+      </section>
+
+      <section class="contact" id="kontakt">
+        <div class="container">
+          <div class="contact__panel reveal">
+            <h2 class="contact__title">
+              Frage jetzt ein Team für deine Events/Aktionen an
+            </h2>
+            <p class="contact__text">
+              Nenn deinem Bro deine individuelle Idee! Wir melden uns mit einem
+              individuellen Angebot zurück.
+            </p>
+            <a class="contact__mail" href="mailto:bromotion.mission@gmail.com"
+              >bromotion.mission@gmail.com</a
+            >
+            <form class="contact__form" action="mailto:bromotion.mission@gmail.com" method="post" enctype="text/plain">
+              <div class="contact__field">
+                <label class="contact__label" for="name">Name</label>
+                <input
+                  class="contact__input"
+                  id="name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="contact__field">
+                <label class="contact__label" for="email">E-Mail</label>
+                <input
+                  class="contact__input"
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <div class="contact__field">
+                <label class="contact__label" for="idea">Deine Idee</label>
+                <textarea
+                  class="contact__textarea"
+                  id="idea"
+                  name="idea"
+                  required
+                ></textarea>
+              </div>
+              <button class="btn contact__submit" type="submit">Anfragen</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span class="footer__brand">BRO-MOTION</span>
+        <a class="footer__mail" href="mailto:bromotion.mission@gmail.com"
+          >bromotion.mission@gmail.com</a
+        >
+        <p class="footer__copy">© 2026 BRO-MOTION</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+.footer {
+  padding: 28px 0 36px;
+  border-top: 1px solid rgba($slate-blue, 0.35);
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+
+    @include up-md {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &__brand {
+    font-family: $font-display;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  &__mail {
+    color: $champagne;
+    transition: color $transition;
+
+    &:hover {
+      color: $amber;
+    }
+  }
+
+  &__copy {
+    margin: 0;
+    color: $grey-sky;
+    font-size: 0.9rem;
+  }
+}
