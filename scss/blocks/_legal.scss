@@ -1,0 +1,89 @@
+.legal {
+  padding: calc(#{$header-height} + 48px) 0 96px;
+
+  @include up-lg {
+    padding-bottom: 140px;
+  }
+
+  &__title {
+    margin: 0 0 12px;
+    max-width: 16ch;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  &__updated {
+    margin: 0 0 40px;
+    color: $champagne;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  &__content {
+    display: grid;
+    gap: 32px;
+    max-width: 46rem;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0;
+    color: mix($ivory, $champagne, 48%);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  p + p {
+    margin-top: 12px;
+  }
+
+  ul {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+
+  li {
+    position: relative;
+    padding-left: 16px;
+    color: mix($ivory, $champagne, 48%);
+    line-height: 1.6;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.65em;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: $sunset;
+    }
+  }
+
+  a {
+    color: $amber;
+    border-bottom: 1px solid rgba($amber, 0.45);
+    transition: color $transition;
+
+    &:hover {
+      color: $ivory;
+    }
+  }
+}

@@ -10,11 +10,15 @@ html {
 
 body {
   font-family: $font;
+  font-size: 1.0625rem;
+  line-height: 1.7;
   color: $ivory;
   background: $black;
   min-height: 100vh;
+  overflow-wrap: break-word;
 }
 
+html.is-locked,
 body.is-locked {
   overflow: hidden;
 }
@@ -40,6 +44,16 @@ textarea {
   font-family: inherit;
 }
 
+h1,
+h2,
+h3,
+p,
+a,
+button,
+label {
+  overflow-wrap: break-word;
+}
+
 .container {
   width: 100%;
   max-width: 1120px;
@@ -55,6 +69,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   min-height: 48px;
   padding: 12px 26px;
   border: 0;
@@ -64,8 +79,11 @@ textarea {
   font-family: $font;
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-align: center;
   text-transform: uppercase;
+  white-space: normal;
   cursor: pointer;
   transition: transform $transition, box-shadow $transition, filter $transition;
 

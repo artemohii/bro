@@ -70,51 +70,222 @@
 
       <section class="contact" id="kontakt">
         <div class="container">
-          <div class="contact__panel reveal">
-            <h2 class="contact__title">
-              Frage jetzt ein Team für deine Events/Aktionen an
-            </h2>
-            <p class="contact__text">
-              Nenn deinem Bro deine individuelle Idee! Wir melden uns mit einem
-              individuellen Angebot zurück.
-            </p>
-            <a class="contact__mail" href="mailto:bromotion.mission@gmail.com"
-              >bromotion.mission@gmail.com</a
+          <div
+            class="contact__chooser reveal"
+            role="tablist"
+            aria-label="Anfrageart"
+          >
+            <button
+              class="contact__choice is-active"
+              id="tab-team"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-team"
             >
-            <form class="contact__form" action="mailto:bromotion.mission@gmail.com" method="post" enctype="text/plain">
-              <div class="contact__field">
-                <label class="contact__label" for="name">Name</label>
+              <span class="contact__choice-mark" aria-hidden="true"></span>
+              <span class="contact__choice-body">
+                <span class="contact__choice-title"
+                  >Anfrage für Teams / Unternehmen</span
+                >
+              </span>
+            </button>
+            <button
+              class="contact__choice"
+              id="tab-staff"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-staff"
+              tabindex="-1"
+            >
+              <span class="contact__choice-mark" aria-hidden="true"></span>
+              <span class="contact__choice-body">
+                <span class="contact__choice-title">Anfrage für Mitarbeiter</span>
+                <span class="contact__choice-slogan">„Macher machen Freude“</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="contact__stage">
+            <div
+              class="contact__panel is-active"
+              id="panel-team"
+              role="tabpanel"
+              aria-labelledby="tab-team"
+            >
+              <h2 class="contact__title">
+                Frage jetzt ein Team für deine Events/<wbr />Aktionen an
+              </h2>
+              <p class="contact__text">
+                Nenn deinem Bro deine individuelle Idee! Wir melden uns mit
+                einem individuellen Angebot zurück.
+              </p>
+              <a class="contact__mail" href="mailto:bromotion.mission@gmail.com"
+                >bromotion.mission@gmail.com</a
+              >
+              <form
+                class="contact__form"
+                action="https://formsubmit.co/bromotion.mission@gmail.com"
+                method="post"
+                data-subject="Anfrage – Team / Unternehmen"
+                data-kind="Team / Unternehmen"
+              >
+                <input type="hidden" name="_subject" value="Anfrage – Team / Unternehmen" />
+                <input type="hidden" name="_template" value="table" />
+                <input type="hidden" name="_captcha" value="false" />
+                <input type="hidden" name="Anfrageart" value="Team / Unternehmen" />
                 <input
-                  class="contact__input"
-                  id="name"
-                  name="name"
+                  class="contact__honey"
                   type="text"
-                  autocomplete="name"
-                  required
+                  name="_honey"
+                  tabindex="-1"
+                  autocomplete="off"
+                  aria-hidden="true"
                 />
-              </div>
-              <div class="contact__field">
-                <label class="contact__label" for="email">E-Mail</label>
+                <div class="contact__field">
+                  <label class="contact__label" for="team-name">Name</label>
+                  <input
+                    class="contact__input"
+                    id="team-name"
+                    name="Name"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    aria-describedby="team-name-error"
+                  />
+                  <p class="contact__error" id="team-name-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="team-email">E-Mail</label>
+                  <input
+                    class="contact__input"
+                    id="team-email"
+                    name="E-Mail"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    aria-describedby="team-email-error"
+                  />
+                  <p class="contact__error" id="team-email-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="team-idea">Deine Idee</label>
+                  <textarea
+                    class="contact__textarea"
+                    id="team-idea"
+                    name="Deine Idee"
+                    required
+                    aria-describedby="team-idea-error"
+                  ></textarea>
+                  <p class="contact__error" id="team-idea-error" hidden></p>
+                </div>
+                <button class="btn contact__submit" type="submit">Anfragen</button>
+                <p class="contact__privacy">
+                  Mit dem Absenden werden deine Angaben zur Bearbeitung der
+                  Anfrage verarbeitet. Mehr dazu in der
+                  <a href="datenschutz.html">Datenschutzerklärung</a>.
+                </p>
+                <p class="contact__status" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <div
+              class="contact__panel"
+              id="panel-staff"
+              role="tabpanel"
+              aria-labelledby="tab-staff"
+            >
+              <h2 class="contact__title">Anfrage für Mitarbeiter</h2>
+              <p class="contact__slogan">„Macher machen Freude“</p>
+              <p class="contact__text">
+                Du willst selbst auf die Fläche? Erzähl deinem Bro kurz, wer du
+                bist und wann du Zeit hast. Wir melden uns bei dir.
+              </p>
+              <a class="contact__mail" href="mailto:bromotion.mission@gmail.com"
+                >bromotion.mission@gmail.com</a
+              >
+              <form
+                class="contact__form"
+                action="https://formsubmit.co/bromotion.mission@gmail.com"
+                method="post"
+                data-subject="Anfrage – Mitarbeiter"
+                data-kind="Mitarbeiter"
+              >
+                <input type="hidden" name="_subject" value="Anfrage – Mitarbeiter" />
+                <input type="hidden" name="_template" value="table" />
+                <input type="hidden" name="_captcha" value="false" />
+                <input type="hidden" name="Anfrageart" value="Mitarbeiter" />
                 <input
-                  class="contact__input"
-                  id="email"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  required
+                  class="contact__honey"
+                  type="text"
+                  name="_honey"
+                  tabindex="-1"
+                  autocomplete="off"
+                  aria-hidden="true"
                 />
-              </div>
-              <div class="contact__field">
-                <label class="contact__label" for="idea">Deine Idee</label>
-                <textarea
-                  class="contact__textarea"
-                  id="idea"
-                  name="idea"
-                  required
-                ></textarea>
-              </div>
-              <button class="btn contact__submit" type="submit">Anfragen</button>
-            </form>
+                <div class="contact__field">
+                  <label class="contact__label" for="staff-name">Name</label>
+                  <input
+                    class="contact__input"
+                    id="staff-name"
+                    name="Name"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    aria-describedby="staff-name-error"
+                  />
+                  <p class="contact__error" id="staff-name-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="staff-email">E-Mail</label>
+                  <input
+                    class="contact__input"
+                    id="staff-email"
+                    name="E-Mail"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    aria-describedby="staff-email-error"
+                  />
+                  <p class="contact__error" id="staff-email-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="staff-phone">Telefon</label>
+                  <input
+                    class="contact__input"
+                    id="staff-phone"
+                    name="Telefon"
+                    type="tel"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    required
+                    aria-describedby="staff-phone-error"
+                  />
+                  <p class="contact__error" id="staff-phone-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="staff-message"
+                    >Deine Nachricht</label
+                  >
+                  <textarea
+                    class="contact__textarea"
+                    id="staff-message"
+                    name="Deine Nachricht"
+                    required
+                    aria-describedby="staff-message-error"
+                  ></textarea>
+                  <p class="contact__error" id="staff-message-error" hidden></p>
+                </div>
+                <button class="btn contact__submit" type="submit">Anfragen</button>
+                <p class="contact__privacy">
+                  Mit dem Absenden werden deine Angaben zur Bearbeitung der
+                  Anfrage verarbeitet. Mehr dazu in der
+                  <a href="datenschutz.html">Datenschutzerklärung</a>.
+                </p>
+                <p class="contact__status" role="status" aria-live="polite"></p>
+              </form>
+            </div>
           </div>
         </div>
       </section>
@@ -124,8 +295,9 @@
       <div class="container footer__inner">
         <span class="footer__brand">BRO-MOTION</span>
         <a class="footer__mail" href="mailto:bromotion.mission@gmail.com"
-          >bromotion.mission@gmail.com</a
+          >bromotion.mission<wbr />@gmail.com</a
         >
+        <a class="footer__legal" href="datenschutz.html">Datenschutzerklärung</a>
         <p class="footer__copy">© 2026 BRO-MOTION</p>
       </div>
     </footer>

@@ -1,26 +1,75 @@
+document.documentElement.classList.add("js");
+
 const header = document.querySelector(".header");
 const burger = document.querySelector(".header__burger");
 const nav = document.querySelector(".header__nav");
-const form = document.querySelector(".contact__form");
+const logo = document.querySelector(".header__logo");
 const photo = document.querySelector(".intro__photo");
 const media = document.querySelector(".intro__media");
+const main = document.querySelector("main");
+const footer = document.querySelector(".footer");
+const stage = document.querySelector(".contact__stage");
+const choices = [...document.querySelectorAll(".contact__choice")];
+const panels = [...document.querySelectorAll(".contact__panel")];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const desktopNav = window.matchMedia("(min-width: 768px)");
+const mailTo = "bromotion.mission@gmail.com";
+
+let menuLocked = false;
+
+function syncNavInert() {
+  const mobile = !desktopNav.matches;
+  const open = header.classList.contains("is-open");
+  nav.inert = mobile && !open;
+}
+
+function setMenuOpen(open) {
+  header.classList.toggle("is-open", open);
+  burger.setAttribute("aria-expanded", String(open));
+  document.documentElement.classList.toggle("is-locked", open);
+  document.body.classList.toggle("is-locked", open);
+  if (main) main.inert = open;
+  if (footer) footer.inert = open;
+  syncNavInert();
+  menuLocked = open;
+}
 
 function closeNav() {
-  header.classList.remove("is-open");
-  burger.setAttribute("aria-expanded", "false");
-  document.body.classList.remove("is-locked");
+  if (!header.classList.contains("is-open")) return;
+  setMenuOpen(false);
 }
 
 burger.addEventListener("click", () => {
-  const open = header.classList.toggle("is-open");
-  burger.setAttribute("aria-expanded", String(open));
-  document.body.classList.toggle("is-locked", open);
+  setMenuOpen(!header.classList.contains("is-open"));
 });
 
 nav.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", closeNav);
 });
+
+logo.addEventListener("click", closeNav);
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && header.classList.contains("is-open")) {
+    closeNav();
+    burger.focus();
+  }
+});
+
+desktopNav.addEventListener("change", () => {
+  if (desktopNav.matches) closeNav();
+  syncNavInert();
+});
+
+function preventBackgroundScroll(event) {
+  if (!menuLocked || nav.contains(event.target)) return;
+  event.preventDefault();
+}
+
+document.addEventListener("touchmove", preventBackgroundScroll, { passive: false });
+document.addEventListener("wheel", preventBackgroundScroll, { passive: false });
+
+syncNavInert();
 
 function onScroll() {
   header.classList.toggle("is-scrolled", window.scrollY > 12);
@@ -52,7 +101,8 @@ if (photo && media && !reduceMotion) {
   const updateParallax = () => {
     const rect = media.getBoundingClientRect();
     const progress = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-    const shift = Math.max(-28, Math.min(28, progress * -36));
+    const maxShift = window.innerWidth < 768 ? 10 : 18;
+    const shift = Math.max(-maxShift, Math.min(maxShift, progress * -18));
     photo.style.setProperty("--shift", `${shift}px`);
   };
 
@@ -60,15 +110,279 @@ if (photo && media && !reduceMotion) {
   updateParallax();
 }
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+if (stage) {
+function activePanel() {
+  return stage.querySelector(".contact__panel.is-active");
+}
 
-  const data = new FormData(form);
-  const name = String(data.get("name") || "").trim();
-  const email = String(data.get("email") || "").trim();
-  const idea = String(data.get("idea") || "").trim();
-  const subject = encodeURIComponent(`Anfrage von ${name}`);
-  const body = encodeURIComponent(`Name: ${name}\nE-Mail: ${email}\n\nDeine Idee:\n${idea}`);
+let lockHeight = false;
 
-  window.location.href = `mailto:bromotion.mission@gmail.com?subject=${subject}&body=${body}`;
+function setStageHeight(height, animate) {
+  if (!animate || reduceMotion) {
+    stage.style.transition = "none";
+    stage.style.height = `${height}px`;
+    requestAnimationFrame(() => {
+      stage.style.transition = "";
+    });
+    return;
+  }
+
+  stage.style.height = `${height}px`;
+}
+
+function syncStageHeight() {
+  const panel = activePanel();
+  if (!panel || lockHeight) return;
+  setStageHeight(panel.offsetHeight, false);
+}
+
+function selectForm(id) {
+  const next = document.getElementById(id);
+  const current = activePanel();
+  if (!next || next === current) return;
+
+  const fromHeight = current.offsetHeight;
+
+  choices.forEach((choice) => {
+    const selected = choice.getAttribute("aria-controls") === id;
+    choice.classList.toggle("is-active", selected);
+    choice.setAttribute("aria-selected", String(selected));
+    choice.tabIndex = selected ? 0 : -1;
+  });
+
+  current.classList.remove("is-active");
+  current.setAttribute("aria-hidden", "true");
+  current.inert = true;
+
+  next.classList.add("is-active");
+  next.setAttribute("aria-hidden", "false");
+  next.inert = false;
+
+  if (!stage.classList.contains("is-ready") || reduceMotion) {
+    setStageHeight(next.offsetHeight, false);
+    return;
+  }
+
+  lockHeight = true;
+  stage.style.transition = "none";
+  stage.style.height = `${fromHeight}px`;
+  stage.getBoundingClientRect();
+  stage.style.transition = "";
+  stage.style.height = `${next.offsetHeight}px`;
+
+  const release = () => {
+    lockHeight = false;
+    stage.removeEventListener("transitionend", onEnd);
+  };
+  const onEnd = (event) => {
+    if (event.propertyName !== "height") return;
+    release();
+  };
+
+  stage.addEventListener("transitionend", onEnd);
+  window.setTimeout(release, 700);
+}
+
+choices.forEach((choice, index) => {
+  choice.addEventListener("click", () => {
+    selectForm(choice.getAttribute("aria-controls"));
+  });
+
+  choice.addEventListener("keydown", (event) => {
+    let target = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      target = choices[(index + 1) % choices.length];
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      target = choices[(index - 1 + choices.length) % choices.length];
+    } else if (event.key === "Home") {
+      target = choices[0];
+    } else if (event.key === "End") {
+      target = choices[choices.length - 1];
+    }
+
+    if (!target) return;
+    event.preventDefault();
+    selectForm(target.getAttribute("aria-controls"));
+    target.focus();
+  });
+});
+
+panels.forEach((panel) => {
+  const active = panel.classList.contains("is-active");
+  panel.setAttribute("aria-hidden", String(!active));
+  panel.inert = !active;
+});
+
+syncStageHeight();
+stage.classList.add("is-ready");
+syncStageHeight();
+
+window.addEventListener("resize", syncStageHeight);
+
+if ("ResizeObserver" in window) {
+  const panelObserver = new ResizeObserver(() => {
+    syncStageHeight();
+  });
+  panels.forEach((panel) => panelObserver.observe(panel));
+}
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(syncStageHeight);
+}
+}
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function fieldMessage(control) {
+  const value = control.value.trim();
+
+  if (control.required && value === "") return "Bitte dieses Feld ausfüllen.";
+
+  if (control.type === "email" && !emailPattern.test(value)) {
+    return "Bitte eine gültige E-Mail-Adresse eingeben.";
+  }
+
+  if (control.type === "tel" && value.replace(/\D/g, "").length < 6) {
+    return "Bitte eine gültige Telefonnummer eingeben.";
+  }
+
+  return "";
+}
+
+function showFieldError(control, message) {
+  const error = document.getElementById(control.getAttribute("aria-describedby"));
+  control.classList.toggle("is-invalid", Boolean(message));
+  control.setAttribute("aria-invalid", message ? "true" : "false");
+  if (!error) return;
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+function validateForm(form) {
+  const controls = [...form.querySelectorAll("input, textarea")].filter(
+    (control) => control.name && !control.name.startsWith("_") && control.type !== "hidden"
+  );
+  let firstInvalid = null;
+
+  controls.forEach((control) => {
+    const message = fieldMessage(control);
+    showFieldError(control, message);
+    if (message && !firstInvalid) firstInvalid = control;
+  });
+
+  if (firstInvalid) firstInvalid.focus();
+  return !firstInvalid;
+}
+
+function setStatus(form, type, text) {
+  const status = form.querySelector(".contact__status");
+  if (!status) return;
+  status.classList.remove("is-success", "is-error");
+  if (type) status.classList.add(type);
+  status.textContent = text;
+}
+
+document.querySelectorAll(".contact__form").forEach((form) => {
+  form.noValidate = true;
+
+  form.querySelectorAll("input, textarea").forEach((control) => {
+    if (!control.name || control.name.startsWith("_") || control.type === "hidden") return;
+
+    control.addEventListener("input", () => {
+      if (!control.classList.contains("is-invalid") && control.getAttribute("aria-invalid") !== "true") {
+        return;
+      }
+      showFieldError(control, fieldMessage(control));
+    });
+
+    control.addEventListener("blur", () => {
+      if (control.value.trim() === "" && !control.classList.contains("is-invalid")) return;
+      showFieldError(control, fieldMessage(control));
+    });
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (form.dataset.sending === "true") return;
+    setStatus(form, "", "");
+
+    if (!validateForm(form)) return;
+
+    const honey = form.querySelector("[name='_honey']");
+    if (honey && honey.value.trim() !== "") return;
+
+    const submit = form.querySelector(".contact__submit");
+    const subject = form.dataset.subject || "Anfrage";
+    const kind = form.dataset.kind || "";
+    const payload = {
+      _subject: subject,
+      _template: "table",
+      _captcha: "false",
+      _replyto: "",
+      Anfrageart: kind,
+    };
+
+    form.querySelectorAll(".contact__field").forEach((field) => {
+      const control = field.querySelector("input, textarea, select");
+      if (!control || !control.name) return;
+      const value = control.value.trim();
+      payload[control.name] = value;
+      if (control.type === "email") payload._replyto = value;
+    });
+
+    form.dataset.sending = "true";
+    if (submit) {
+      submit.disabled = true;
+      submit.dataset.label = submit.textContent;
+      submit.textContent = "Wird gesendet…";
+    }
+
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(mailTo)}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      const apiMessage = String(result.message || "");
+      const accepted = response.ok && String(result.success) !== "false";
+
+      if (!accepted) {
+        const needsActivation = /activat/i.test(apiMessage);
+        throw new Error(
+          needsActivation
+            ? `Die erste Anfrage muss einmalig bestätigt werden. FormSubmit hat einen Aktivierungslink an ${mailTo} geschickt.`
+            : "Die Anfrage konnte nicht gesendet werden. Bitte versuch es gleich noch einmal."
+        );
+      }
+
+      form.reset();
+      form.querySelectorAll("input, textarea").forEach((control) => showFieldError(control, ""));
+      setStatus(
+        form,
+        "is-success",
+        `Danke. Deine Anfrage wurde an ${mailTo} gesendet. Betreff: ${subject}.`
+      );
+    } catch (error) {
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      setStatus(
+        form,
+        "is-error",
+        timedOut
+          ? `Die Anfrage hat zu lange gedauert. Bitte versuch es noch einmal oder schreib an ${mailTo}.`
+          : error.message || `Die Anfrage konnte nicht gesendet werden. Schreib direkt an ${mailTo}.`
+      );
+    } finally {
+      delete form.dataset.sending;
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = submit.dataset.label || "Anfragen";
+      }
+    }
+  });
 });

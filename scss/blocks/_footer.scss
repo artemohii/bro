@@ -5,8 +5,9 @@
   &__inner {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     align-items: flex-start;
+    min-width: 0;
 
     @include up-md {
       flex-direction: row;
@@ -23,7 +24,10 @@
   }
 
   &__mail {
+    max-width: 100%;
     color: $champagne;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
     transition: color $transition;
 
     &:hover {
@@ -31,9 +35,22 @@
     }
   }
 
+  &__legal {
+    color: $champagne;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    transition: color $transition;
+
+    &:hover,
+    &[aria-current="page"] {
+      color: $amber;
+    }
+  }
+
   &__copy {
     margin: 0;
-    color: $grey-sky;
+    color: mix($ivory, $grey-sky, 35%);
     font-size: 0.9rem;
+    line-height: 1.5;
   }
 }
