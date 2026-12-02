@@ -25,7 +25,16 @@
     box-shadow: 0 1px 0 rgba($champagne, 0.18);
   }
 
+  // overflow:hidden on body (scroll lock) turns body into the sticky
+  // scrollport, so a stuck header jumps back to its document Y and the
+  // burger/logo leave the viewport. Keep the bar fixed while the menu
+  // is open so the close icon stays on screen after scrolling.
   &.is-open {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
     z-index: 80;
   }
 
