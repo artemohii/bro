@@ -293,16 +293,26 @@ function ensureHiddenInput(form, name) {
   return input;
 }
 
+function buildThanksUrl(sentKey) {
+  // FormSubmit treats a bad _next as "Form should POST". Use a plain
+  // absolute https URL with no hash fragment.
+  const url = new URL(window.location.href);
+  url.hash = "";
+  [...url.searchParams.keys()].forEach((key) => url.searchParams.delete(key));
+  url.searchParams.set("sent", sentKey);
+  return url.toString();
+}
+
 function prepareFormSubmit(form) {
   const email = form.querySelector('input[type="email"]');
   const sentKey = form.dataset.kind === "Mitarbeiter" ? "staff" : "team";
-  const nextUrl = new URL(window.location.href);
-  nextUrl.searchParams.set("sent", sentKey);
-  nextUrl.hash = "kontakt";
+
+  form.setAttribute("method", "POST");
+  form.method = "post";
 
   ensureHiddenInput(form, "_replyto").value = email ? email.value.trim() : "";
   ensureHiddenInput(form, "_url").value = `${window.location.origin}${window.location.pathname}`;
-  ensureHiddenInput(form, "_next").value = nextUrl.toString();
+  ensureHiddenInput(form, "_next").value = buildThanksUrl(sentKey);
 }
 
 function showSentConfirmation() {
@@ -351,11 +361,15 @@ document.querySelectorAll(".contact__form").forEach((form) => {
   });
 
   // Native POST to FormSubmit: the AJAX endpoint is blocked by Cloudflare on
-  // GitHub Pages and times out. A top-level form submit can complete activation
-  // and delivery, then return via _next.
+  // GitHub Pages. Validate first, then POST for real on a fresh turn —
+  // requestSubmit() inside an active submit event is ignored by the browser.
   form.addEventListener("submit", (event) => {
+    if (form.dataset.sending === "true") {
+      prepareFormSubmit(form);
+      return;
+    }
+
     event.preventDefault();
-    if (form.dataset.sending === "true") return;
     setStatus(form, "", "");
 
     if (!validateForm(form)) return;
@@ -363,17 +377,22 @@ document.querySelectorAll(".contact__form").forEach((form) => {
     const honey = form.querySelector("[name='_honey']");
     if (honey && honey.value.trim() !== "") return;
 
-    const submit = form.querySelector(".contact__submit");
+    const submitBtn = form.querySelector(".contact__submit");
     prepareFormSubmit(form);
 
     form.dataset.sending = "true";
-    if (submit) {
-      submit.disabled = true;
-      submit.dataset.label = submit.textContent;
-      submit.textContent = "Wird gesendet…";
+    if (submitBtn) {
+      submitBtn.dataset.label = submitBtn.textContent;
+      submitBtn.textContent = "Wird gesendet…";
     }
 
-    HTMLFormElement.prototype.submit.call(form);
+    setTimeout(() => {
+      if (typeof form.requestSubmit === "function") {
+        form.requestSubmit(submitBtn || undefined);
+        return;
+      }
+      HTMLFormElement.prototype.submit.call(form);
+    }, 0);
   });
 });
 
