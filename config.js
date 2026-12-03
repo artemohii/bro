@@ -11,8 +11,8 @@
  * Never put private API keys or SMTP passwords in this file.
  */
 window.BRO_CONFIG = Object.freeze({
-  formspreeEndpoint: "https://formspree.io/f/mzzjjvql",
-  contactEmail: "ohiiartem@gmail.com",
+  formspreeEndpoint: "https://formspree.io/f/xaejwobj",
+  contactEmail: "bromotion.mission@gmail.com",
 });
 
 // Keep in sync with the inline BRO_CONFIG in index.html / datenschutz.html
