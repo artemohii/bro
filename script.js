@@ -316,10 +316,38 @@ function setSubmitting(form, submitting) {
   submitBtn.textContent = submitBtn.dataset.label || "Anfragen";
 }
 
+/**
+ * Subject prefixes come from the form section, not from free text:
+ * - Team panel ("Frage jetzt ein Team…") → [TEAM-ANFRAGE]
+ * - Mitarbeiter panel ("Anfrage für Mitarbeiter") → [MITARBEITER-ANFRAGE]
+ * Applied in the form submit handler before Formspree receives the payload
+ * (static hosting has no custom server; this handler is the source of truth).
+ */
+const SUBJECT_PREFIX_BY_KIND = {
+  "Team / Unternehmen": "[TEAM-ANFRAGE]",
+  Mitarbeiter: "[MITARBEITER-ANFRAGE]",
+};
+
+function resolveSubjectPrefix(form) {
+  const fromDataset = String(form.dataset.subjectPrefix || "").trim();
+  if (fromDataset) return fromDataset;
+  return SUBJECT_PREFIX_BY_KIND[form.dataset.kind] || "[ANFRAGE]";
+}
+
+function buildMailSubject(form) {
+  const prefix = resolveSubjectPrefix(form);
+  const betreffInput = form.querySelector('input[name="Betreff"]');
+  const userSubject = betreffInput ? betreffInput.value.trim() : "";
+
+  // Always keep the section prefix, then append whatever the user typed.
+  // Empty Betreff → send the prefix alone.
+  return userSubject ? `${prefix} ${userSubject}` : prefix;
+}
+
 function collectFormPayload(form) {
   const email = form.querySelector('input[type="email"]');
-  const subject = form.dataset.subject || "Anfrage";
   const kind = form.dataset.kind || "";
+  const subject = buildMailSubject(form);
 
   ensureHiddenInput(form, "_subject").value = subject;
   ensureHiddenInput(form, "_replyto").value = email ? email.value.trim() : "";
@@ -328,12 +356,15 @@ function collectFormPayload(form) {
 
   const payload = new FormData(form);
 
+  // Formspree uses _subject as the email Betreff / subject line.
+  payload.set("_subject", subject);
+
   // Formspree Reply-To prefers a field named email.
   if (email && email.value.trim()) {
     payload.set("email", email.value.trim());
   }
 
-  return payload;
+  return { payload, subject };
 }
 
 async function parseFormspreeError(response) {
@@ -394,14 +425,14 @@ document.querySelectorAll(".contact__form").forEach((form) => {
       return;
     }
 
-    const subject = form.dataset.subject || "Anfrage";
     setSubmitting(form, true);
     setStatus(form, "is-loading", "Deine Anfrage wird gesendet…");
 
     try {
+      const { payload, subject } = collectFormPayload(form);
       const response = await fetch(formspreeEndpoint, {
         method: "POST",
-        body: collectFormPayload(form),
+        body: payload,
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(20000),
       });
