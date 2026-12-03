@@ -14,3 +14,6 @@ window.BRO_CONFIG = Object.freeze({
   formspreeEndpoint: "https://formspree.io/f/mzzjjvql",
   contactEmail: "ohiiartem@gmail.com",
 });
+
+// Keep in sync with the inline BRO_CONFIG in index.html / datenschutz.html
+// so Safari cannot keep an old separate config.js after deploys.
