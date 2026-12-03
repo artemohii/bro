@@ -189,6 +189,12 @@
     display: grid;
     gap: 8px;
     min-width: 0;
+    max-width: 100%;
+
+    // iOS date inputs can force an intrinsic min-width past the card edge.
+    &:has(.contact__date) {
+      overflow: hidden;
+    }
   }
 
   &__label {
@@ -260,8 +266,28 @@
   }
 
   &__date {
-    color-scheme: dark;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 52px;
+    padding-right: 14px;
+    overflow: hidden;
+    color-scheme: dark;
+    -webkit-appearance: none;
+    appearance: none;
+
+    &::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      margin: 0;
+      padding: 0;
+      opacity: 0.85;
+    }
   }
 
   &__check {
