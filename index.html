@@ -51,7 +51,7 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="scss/style.css?v=20261203-4" />
+    <link rel="stylesheet" href="scss/style.css?v=20261203-8" />
   </head>
   <body>
     <header class="header" id="top">
@@ -209,6 +209,60 @@
                   <p class="contact__error" id="team-email-error" hidden></p>
                 </div>
                 <div class="contact__field">
+                  <label class="contact__label" for="team-phone">Telefonnummer</label>
+                  <input
+                    class="contact__input"
+                    id="team-phone"
+                    name="Telefonnummer"
+                    type="tel"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    aria-describedby="team-phone-error"
+                  />
+                  <p class="contact__error" id="team-phone-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="team-event-type"
+                    >Art der Veranstaltung</label
+                  >
+                  <select
+                    class="contact__input contact__select"
+                    id="team-event-type"
+                    name="Art der Veranstaltung"
+                    required
+                    aria-describedby="team-event-type-error"
+                  >
+                    <option value="" selected disabled>Bitte auswählen</option>
+                    <option value="Firmenveranstaltung">Firmenveranstaltung</option>
+                    <option value="Promotion">Promotion</option>
+                    <option value="Messe">Messe</option>
+                    <option value="Private Veranstaltung">Private Veranstaltung</option>
+                    <option value="Sonstiges">Sonstiges</option>
+                  </select>
+                  <p class="contact__error" id="team-event-type-error" hidden></p>
+                </div>
+                <div class="contact__field">
+                  <label class="contact__label" for="team-date"
+                    >Gewünschtes Datum</label
+                  >
+                  <input
+                    class="contact__input contact__date"
+                    id="team-date"
+                    name="Gewünschtes Datum"
+                    type="date"
+                    aria-describedby="team-date-error team-date-unknown-label"
+                  />
+                  <label class="contact__check" id="team-date-unknown-label" for="team-date-unknown">
+                    <input
+                      class="contact__check-input"
+                      id="team-date-unknown"
+                      type="checkbox"
+                    />
+                    <span>Noch unbekannt</span>
+                  </label>
+                  <p class="contact__error" id="team-date-error" hidden></p>
+                </div>
+                <div class="contact__field">
                   <label class="contact__label" for="team-idea">Deine Idee</label>
                   <textarea
                     class="contact__textarea"
@@ -340,7 +394,7 @@
       </div>
     </footer>
 
-    <script src="config.js?v=20261203-7"></script>
+    <script src="config.js?v=20261203-8"></script>
     <script>
       // Force the live endpoint after config.js so a stale Safari cache cannot
       // keep the old YOUR_FORM_ID placeholder.
@@ -349,6 +403,6 @@
         contactEmail: "bromotion.mission@gmail.com",
       });
     </script>
-    <script src="script.js?v=20261203-7"></script>
+    <script src="script.js?v=20261203-8"></script>
   </body>
 </html>

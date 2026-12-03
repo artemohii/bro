@@ -201,7 +201,8 @@
   }
 
   &__input,
-  &__textarea {
+  &__textarea,
+  &__select {
     width: 100%;
     max-width: 100%;
     padding: 14px 16px;
@@ -228,12 +229,60 @@
       box-shadow: 0 0 0 3px rgba(#e07a62, 0.22);
     }
 
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     &:-webkit-autofill {
       -webkit-text-fill-color: $ivory;
       caret-color: $ivory;
       box-shadow: 0 0 0 1000px rgba($black, 0.92) inset;
       transition: background-color 9999s ease-out;
     }
+  }
+
+  &__select {
+    appearance: none;
+    padding-right: 48px;
+    background-image: linear-gradient(45deg, transparent 50%, $champagne 50%),
+      linear-gradient(135deg, $champagne 50%, transparent 50%);
+    background-position: calc(100% - 22px) calc(50% - 3px), calc(100% - 16px) calc(50% - 3px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    color-scheme: dark;
+
+    option {
+      color: $black;
+      background: $ivory;
+    }
+  }
+
+  &__date {
+    color-scheme: dark;
+    min-height: 52px;
+  }
+
+  &__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+    color: mix($ivory, $champagne, 45%);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &__check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: $sunset;
+    cursor: pointer;
   }
 
   &__textarea {
