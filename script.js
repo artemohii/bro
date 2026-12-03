@@ -335,13 +335,8 @@ function resolveSubjectPrefix(form) {
 }
 
 function buildMailSubject(form) {
-  const prefix = resolveSubjectPrefix(form);
-  const betreffInput = form.querySelector('input[name="Betreff"]');
-  const userSubject = betreffInput ? betreffInput.value.trim() : "";
-
-  // Always keep the section prefix, then append whatever the user typed.
-  // Empty Betreff → send the prefix alone.
-  return userSubject ? `${prefix} ${userSubject}` : prefix;
+  // No visible Betreff field: email subject is always the section prefix only.
+  return resolveSubjectPrefix(form);
 }
 
 function collectFormPayload(form) {
