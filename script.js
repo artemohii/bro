@@ -282,6 +282,55 @@ function setStatus(form, type, text) {
   status.textContent = text;
 }
 
+function ensureHiddenInput(form, name) {
+  let input = form.querySelector(`input[name="${name}"]`);
+  if (!input) {
+    input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    form.appendChild(input);
+  }
+  return input;
+}
+
+function prepareFormSubmit(form) {
+  const email = form.querySelector('input[type="email"]');
+  const sentKey = form.dataset.kind === "Mitarbeiter" ? "staff" : "team";
+  const nextUrl = new URL(window.location.href);
+  nextUrl.searchParams.set("sent", sentKey);
+  nextUrl.hash = "kontakt";
+
+  ensureHiddenInput(form, "_replyto").value = email ? email.value.trim() : "";
+  ensureHiddenInput(form, "_url").value = `${window.location.origin}${window.location.pathname}`;
+  ensureHiddenInput(form, "_next").value = nextUrl.toString();
+}
+
+function showSentConfirmation() {
+  const params = new URLSearchParams(window.location.search);
+  const sent = params.get("sent");
+  if (sent !== "team" && sent !== "staff") return;
+
+  const tab = document.getElementById(sent === "staff" ? "tab-staff" : "tab-team");
+  if (tab && !tab.classList.contains("is-active")) tab.click();
+
+  const form = document.querySelector(
+    `${sent === "staff" ? "#panel-staff" : "#panel-team"} .contact__form`
+  );
+  if (form) {
+    const subject = form.dataset.subject || "Anfrage";
+    setStatus(
+      form,
+      "is-success",
+      `Danke. Deine Anfrage wurde an ${mailTo} gesendet. Betreff: ${subject}.`
+    );
+  }
+
+  params.delete("sent");
+  const query = params.toString();
+  const clean = `${window.location.pathname}${query ? `?${query}` : ""}#kontakt`;
+  history.replaceState(null, "", clean);
+}
+
 document.querySelectorAll(".contact__form").forEach((form) => {
   form.noValidate = true;
 
@@ -301,7 +350,10 @@ document.querySelectorAll(".contact__form").forEach((form) => {
     });
   });
 
-  form.addEventListener("submit", async (event) => {
+  // Native POST to FormSubmit: the AJAX endpoint is blocked by Cloudflare on
+  // GitHub Pages and times out. A top-level form submit can complete activation
+  // and delivery, then return via _next.
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (form.dataset.sending === "true") return;
     setStatus(form, "", "");
@@ -312,23 +364,7 @@ document.querySelectorAll(".contact__form").forEach((form) => {
     if (honey && honey.value.trim() !== "") return;
 
     const submit = form.querySelector(".contact__submit");
-    const subject = form.dataset.subject || "Anfrage";
-    const kind = form.dataset.kind || "";
-    const payload = {
-      _subject: subject,
-      _template: "table",
-      _captcha: "false",
-      _replyto: "",
-      Anfrageart: kind,
-    };
-
-    form.querySelectorAll(".contact__field").forEach((field) => {
-      const control = field.querySelector("input, textarea, select");
-      if (!control || !control.name) return;
-      const value = control.value.trim();
-      payload[control.name] = value;
-      if (control.type === "email") payload._replyto = value;
-    });
+    prepareFormSubmit(form);
 
     form.dataset.sending = "true";
     if (submit) {
@@ -337,52 +373,8 @@ document.querySelectorAll(".contact__form").forEach((form) => {
       submit.textContent = "Wird gesendet…";
     }
 
-    try {
-      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(mailTo)}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(20000),
-      });
-
-      const result = await response.json().catch(() => ({}));
-      const apiMessage = String(result.message || "");
-      const accepted = response.ok && String(result.success) !== "false";
-
-      if (!accepted) {
-        const needsActivation = /activat/i.test(apiMessage);
-        throw new Error(
-          needsActivation
-            ? `Die erste Anfrage muss einmalig bestätigt werden. FormSubmit hat einen Aktivierungslink an ${mailTo} geschickt.`
-            : "Die Anfrage konnte nicht gesendet werden. Bitte versuch es gleich noch einmal."
-        );
-      }
-
-      form.reset();
-      form.querySelectorAll("input, textarea").forEach((control) => showFieldError(control, ""));
-      setStatus(
-        form,
-        "is-success",
-        `Danke. Deine Anfrage wurde an ${mailTo} gesendet. Betreff: ${subject}.`
-      );
-    } catch (error) {
-      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
-      setStatus(
-        form,
-        "is-error",
-        timedOut
-          ? `Die Anfrage hat zu lange gedauert. Bitte versuch es noch einmal oder schreib an ${mailTo}.`
-          : error.message || `Die Anfrage konnte nicht gesendet werden. Schreib direkt an ${mailTo}.`
-      );
-    } finally {
-      delete form.dataset.sending;
-      if (submit) {
-        submit.disabled = false;
-        submit.textContent = submit.dataset.label || "Anfragen";
-      }
-    }
+    HTMLFormElement.prototype.submit.call(form);
   });
 });
+
+showSentConfirmation();
