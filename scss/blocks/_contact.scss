@@ -287,6 +287,10 @@
       display: none;
     }
 
+    &.is-loading {
+      color: mix($ivory, $champagne, 55%);
+    }
+
     &.is-success {
       color: $amber;
     }
