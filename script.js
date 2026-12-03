@@ -13,7 +13,10 @@ const choices = [...document.querySelectorAll(".contact__choice")];
 const panels = [...document.querySelectorAll(".contact__panel")];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desktopNav = window.matchMedia("(min-width: 768px)");
-const mailTo = "bromotion.mission@gmail.com";
+const siteConfig = window.BRO_CONFIG || {};
+const formspreeEndpoint = String(siteConfig.formspreeEndpoint || "").trim();
+const mailTo = String(siteConfig.contactEmail || "bromotion.mission@gmail.com").trim();
+const formspreeReady = /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/i.test(formspreeEndpoint);
 
 let menuLocked = false;
 
@@ -277,7 +280,7 @@ function validateForm(form) {
 function setStatus(form, type, text) {
   const status = form.querySelector(".contact__status");
   if (!status) return;
-  status.classList.remove("is-success", "is-error");
+  status.classList.remove("is-success", "is-error", "is-loading");
   if (type) status.classList.add(type);
   status.textContent = text;
 }
@@ -293,56 +296,68 @@ function ensureHiddenInput(form, name) {
   return input;
 }
 
-function buildThanksUrl(sentKey) {
-  // FormSubmit treats a bad _next as "Form should POST". Use a plain
-  // absolute https URL with no hash fragment.
-  const url = new URL(window.location.href);
-  url.hash = "";
-  [...url.searchParams.keys()].forEach((key) => url.searchParams.delete(key));
-  url.searchParams.set("sent", sentKey);
-  return url.toString();
-}
+function setSubmitting(form, submitting) {
+  const submitBtn = form.querySelector(".contact__submit");
+  form.classList.toggle("is-sending", submitting);
+  form.dataset.sending = submitting ? "true" : "false";
 
-function prepareFormSubmit(form) {
-  const email = form.querySelector('input[type="email"]');
-  const sentKey = form.dataset.kind === "Mitarbeiter" ? "staff" : "team";
+  if (!submitBtn) return;
 
-  form.setAttribute("method", "POST");
-  form.method = "post";
-
-  ensureHiddenInput(form, "_replyto").value = email ? email.value.trim() : "";
-  ensureHiddenInput(form, "_url").value = `${window.location.origin}${window.location.pathname}`;
-  ensureHiddenInput(form, "_next").value = buildThanksUrl(sentKey);
-}
-
-function showSentConfirmation() {
-  const params = new URLSearchParams(window.location.search);
-  const sent = params.get("sent");
-  if (sent !== "team" && sent !== "staff") return;
-
-  const tab = document.getElementById(sent === "staff" ? "tab-staff" : "tab-team");
-  if (tab && !tab.classList.contains("is-active")) tab.click();
-
-  const form = document.querySelector(
-    `${sent === "staff" ? "#panel-staff" : "#panel-team"} .contact__form`
-  );
-  if (form) {
-    const subject = form.dataset.subject || "Anfrage";
-    setStatus(
-      form,
-      "is-success",
-      `Danke. Deine Anfrage wurde an ${mailTo} gesendet. Betreff: ${subject}.`
-    );
+  if (submitting) {
+    submitBtn.dataset.label = submitBtn.dataset.label || submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.setAttribute("aria-busy", "true");
+    submitBtn.textContent = "Wird gesendet…";
+    return;
   }
 
-  params.delete("sent");
-  const query = params.toString();
-  const clean = `${window.location.pathname}${query ? `?${query}` : ""}#kontakt`;
-  history.replaceState(null, "", clean);
+  submitBtn.disabled = false;
+  submitBtn.removeAttribute("aria-busy");
+  submitBtn.textContent = submitBtn.dataset.label || "Anfragen";
+}
+
+function collectFormPayload(form) {
+  const email = form.querySelector('input[type="email"]');
+  const subject = form.dataset.subject || "Anfrage";
+  const kind = form.dataset.kind || "";
+
+  ensureHiddenInput(form, "_subject").value = subject;
+  ensureHiddenInput(form, "_replyto").value = email ? email.value.trim() : "";
+  ensureHiddenInput(form, "Anfrageart").value = kind;
+  ensureHiddenInput(form, "Seite").value = `${window.location.origin}${window.location.pathname}`;
+
+  const payload = new FormData(form);
+
+  // Formspree Reply-To prefers a field named email.
+  if (email && email.value.trim()) {
+    payload.set("email", email.value.trim());
+  }
+
+  return payload;
+}
+
+async function parseFormspreeError(response) {
+  try {
+    const data = await response.json();
+    if (Array.isArray(data.errors) && data.errors.length) {
+      return data.errors.map((item) => item.message).filter(Boolean).join(" ");
+    }
+    if (data.error) return String(data.error);
+    if (data.message) return String(data.message);
+  } catch (_) {
+    /* ignore non-JSON bodies */
+  }
+  return "";
 }
 
 document.querySelectorAll(".contact__form").forEach((form) => {
   form.noValidate = true;
+  form.method = "post";
+  form.setAttribute("method", "POST");
+
+  if (formspreeReady) {
+    form.action = formspreeEndpoint;
+  }
 
   form.querySelectorAll("input, textarea").forEach((control) => {
     if (!control.name || control.name.startsWith("_") || control.type === "hidden") return;
@@ -360,40 +375,68 @@ document.querySelectorAll(".contact__form").forEach((form) => {
     });
   });
 
-  // Native POST to FormSubmit: the AJAX endpoint is blocked by Cloudflare on
-  // GitHub Pages. Validate first, then POST for real on a fresh turn —
-  // requestSubmit() inside an active submit event is ignored by the browser.
-  form.addEventListener("submit", (event) => {
-    if (form.dataset.sending === "true") {
-      prepareFormSubmit(form);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (form.dataset.sending === "true") return;
+
+    setStatus(form, "", "");
+    if (!validateForm(form)) return;
+
+    const honey = form.querySelector('[name="_gotcha"]');
+    if (honey && honey.value.trim() !== "") return;
+
+    if (!formspreeReady) {
+      setStatus(
+        form,
+        "is-error",
+        `Formspree ist noch nicht eingerichtet. Bitte schreib vorerst direkt an ${mailTo}.`
+      );
       return;
     }
 
-    event.preventDefault();
-    setStatus(form, "", "");
+    const subject = form.dataset.subject || "Anfrage";
+    setSubmitting(form, true);
+    setStatus(form, "is-loading", "Deine Anfrage wird gesendet…");
 
-    if (!validateForm(form)) return;
+    try {
+      const response = await fetch(formspreeEndpoint, {
+        method: "POST",
+        body: collectFormPayload(form),
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(20000),
+      });
 
-    const honey = form.querySelector("[name='_honey']");
-    if (honey && honey.value.trim() !== "") return;
-
-    const submitBtn = form.querySelector(".contact__submit");
-    prepareFormSubmit(form);
-
-    form.dataset.sending = "true";
-    if (submitBtn) {
-      submitBtn.dataset.label = submitBtn.textContent;
-      submitBtn.textContent = "Wird gesendet…";
-    }
-
-    setTimeout(() => {
-      if (typeof form.requestSubmit === "function") {
-        form.requestSubmit(submitBtn || undefined);
-        return;
+      if (!response.ok) {
+        const apiMessage = await parseFormspreeError(response);
+        throw new Error(
+          apiMessage ||
+            `Die Anfrage konnte nicht gesendet werden. Bitte versuch es erneut oder schreib an ${mailTo}.`
+        );
       }
-      HTMLFormElement.prototype.submit.call(form);
-    }, 0);
+
+      form.reset();
+      form.querySelectorAll("input, textarea").forEach((control) => {
+        if (!control.name || control.name.startsWith("_") || control.type === "hidden") return;
+        showFieldError(control, "");
+      });
+
+      setStatus(
+        form,
+        "is-success",
+        `Vielen Dank für deine Anfrage. Wir haben deine Nachricht erhalten (${subject}) und melden uns in Kürze unter ${mailTo} bei dir.`
+      );
+    } catch (error) {
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      setStatus(
+        form,
+        "is-error",
+        timedOut
+          ? `Die Anfrage hat zu lange gedauert. Bitte versuch es noch einmal oder schreib an ${mailTo}.`
+          : error.message ||
+              `Die Anfrage konnte nicht gesendet werden. Bitte versuch es erneut oder schreib an ${mailTo}.`
+      );
+    } finally {
+      setSubmitting(form, false);
+    }
   });
 });
-
-showSentConfirmation();

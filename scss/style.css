@@ -1061,6 +1061,9 @@ label {
 .contact__status:empty {
   display: none;
 }
+.contact__status.is-loading {
+  color: #c9bba8;
+}
 .contact__status.is-success {
   color: #ffb347;
 }
