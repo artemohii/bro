@@ -423,7 +423,7 @@ document.querySelectorAll(".contact__form").forEach((form) => {
       setStatus(
         form,
         "is-success",
-        `Vielen Dank für deine Anfrage. Wir haben deine Nachricht erhalten (${subject}) und melden uns in Kürze unter ${mailTo} bei dir.`
+        `Vielen Dank für deine Anfrage. Deine Nachricht (${subject}) wurde erfolgreich gesendet. Wir melden uns in Kürze bei dir.`
       );
     } catch (error) {
       const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
