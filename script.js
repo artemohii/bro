@@ -237,9 +237,12 @@ if (document.fonts && document.fonts.ready) {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function fieldMessage(control) {
+  if (control.type === "checkbox" || control.type === "radio") return "";
+
   const value = control.value.trim();
 
   if (control.required && value === "") return "Bitte dieses Feld ausfüllen.";
+  if (!value) return "";
 
   if (control.type === "email" && !emailPattern.test(value)) {
     return "Bitte eine gültige E-Mail-Adresse eingeben.";
@@ -253,17 +256,22 @@ function fieldMessage(control) {
 }
 
 function showFieldError(control, message) {
-  const error = document.getElementById(control.getAttribute("aria-describedby"));
+  const describedBy = (control.getAttribute("aria-describedby") || "").split(/\s+/)[0];
+  const error = describedBy ? document.getElementById(describedBy) : null;
   control.classList.toggle("is-invalid", Boolean(message));
   control.setAttribute("aria-invalid", message ? "true" : "false");
-  if (!error) return;
+  if (!error || !error.classList.contains("contact__error")) return;
   error.textContent = message;
   error.hidden = !message;
 }
 
 function validateForm(form) {
-  const controls = [...form.querySelectorAll("input, textarea")].filter(
-    (control) => control.name && !control.name.startsWith("_") && control.type !== "hidden"
+  const controls = [...form.querySelectorAll("input, textarea, select")].filter(
+    (control) =>
+      control.name &&
+      !control.name.startsWith("_") &&
+      control.type !== "hidden" &&
+      control.type !== "checkbox"
   );
   let firstInvalid = null;
 
@@ -275,6 +283,21 @@ function validateForm(form) {
 
   if (firstInvalid) firstInvalid.focus();
   return !firstInvalid;
+}
+
+function syncDateUnknownState(form) {
+  const dateInput = form.querySelector('input[type="date"][name="Gewünschtes Datum"]');
+  const unknown = form.querySelector("#team-date-unknown");
+  if (!dateInput || !unknown) return;
+
+  if (unknown.checked) {
+    dateInput.value = "";
+    dateInput.disabled = true;
+    showFieldError(dateInput, "");
+    return;
+  }
+
+  dateInput.disabled = false;
 }
 
 function setStatus(form, type, text) {
@@ -343,13 +366,27 @@ function collectFormPayload(form) {
   const email = form.querySelector('input[type="email"]');
   const kind = form.dataset.kind || "";
   const subject = buildMailSubject(form);
+  const dateInput = form.querySelector('input[type="date"][name="Gewünschtes Datum"]');
+  const dateUnknown = form.querySelector("#team-date-unknown");
 
   ensureHiddenInput(form, "_subject").value = subject;
   ensureHiddenInput(form, "_replyto").value = email ? email.value.trim() : "";
   ensureHiddenInput(form, "Anfrageart").value = kind;
   ensureHiddenInput(form, "Seite").value = `${window.location.origin}${window.location.pathname}`;
 
+  // Disabled date inputs are omitted from FormData; re-enable briefly or set manually.
+  if (dateInput && dateUnknown?.checked) {
+    dateInput.disabled = false;
+  }
+
   const payload = new FormData(form);
+
+  if (dateInput && dateUnknown?.checked) {
+    payload.set("Gewünschtes Datum", "Noch unbekannt");
+    dateInput.disabled = true;
+  } else if (dateInput && !dateInput.value) {
+    payload.set("Gewünschtes Datum", "Nicht angegeben");
+  }
 
   // Formspree uses _subject as the email Betreff / subject line.
   payload.set("_subject", subject);
@@ -385,15 +422,33 @@ document.querySelectorAll(".contact__form").forEach((form) => {
     form.action = formspreeEndpoint;
   }
 
-  form.querySelectorAll("input, textarea").forEach((control) => {
-    if (!control.name || control.name.startsWith("_") || control.type === "hidden") return;
+  const dateInput = form.querySelector('input[type="date"][name="Gewünschtes Datum"]');
+  const dateUnknown = form.querySelector("#team-date-unknown");
+  if (dateInput) {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    dateInput.min = `${yyyy}-${mm}-${dd}`;
+  }
+  if (dateUnknown) {
+    dateUnknown.addEventListener("change", () => syncDateUnknownState(form));
+    syncDateUnknownState(form);
+  }
 
-    control.addEventListener("input", () => {
+  form.querySelectorAll("input, textarea, select").forEach((control) => {
+    if (!control.name || control.name.startsWith("_") || control.type === "hidden") return;
+    if (control.type === "checkbox") return;
+
+    const refresh = () => {
       if (!control.classList.contains("is-invalid") && control.getAttribute("aria-invalid") !== "true") {
         return;
       }
       showFieldError(control, fieldMessage(control));
-    });
+    };
+
+    control.addEventListener("input", refresh);
+    control.addEventListener("change", refresh);
 
     control.addEventListener("blur", () => {
       if (control.value.trim() === "" && !control.classList.contains("is-invalid")) return;
@@ -441,8 +496,10 @@ document.querySelectorAll(".contact__form").forEach((form) => {
       }
 
       form.reset();
-      form.querySelectorAll("input, textarea").forEach((control) => {
+      syncDateUnknownState(form);
+      form.querySelectorAll("input, textarea, select").forEach((control) => {
         if (!control.name || control.name.startsWith("_") || control.type === "hidden") return;
+        if (control.type === "checkbox") return;
         showFieldError(control, "");
       });
 
